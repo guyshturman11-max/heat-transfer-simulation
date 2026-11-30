@@ -146,3 +146,51 @@ QLabel#about_description {
 QLabel#github_link {
     font-weight: bold;
 }
+
+QComboBox {
+    background-color: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 8px;
+    min-width: 110px;
+}
+
+QComboBox:focus {
+    border: 1px solid #2563eb;
+}
+
+QComboBox::drop-down {
+    width: 22px;
+    border: none;
+    background-color: #e0e7ff;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+QComboBox::down-arrow {
+    image: url(images/arrow_down.png);
+}
+
+QComboBox QAbstractItemView {
+    background-color: white;
+    selection-background-color: #dbeafe;
+    selection-color: #1e3a8a;
+}
+
+QPushButton#secondary_button {
+    background-color: white;
+    color: #1e3a8a;
+    border: 1px solid #1e3a8a;
+}
+
+QPushButton#secondary_button:hover {
+    background-color: #eff6ff;
+}
+
+QPushButton#export_button {
+    background-color: #16a34a;
+}
+
+QPushButton#export_button:hover {
+    background-color: #22c55e;
+}
