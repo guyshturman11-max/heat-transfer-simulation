@@ -2,7 +2,8 @@ from PySide6.QtWidgets import (
     QApplication, QWidget, QLabel, QPushButton, QSlider, QDoubleSpinBox,
     QHBoxLayout, QVBoxLayout, QFormLayout
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
+from Body import Body
 from AboutWindow import AboutWindow
 from GraphWindow import GraphWindow
 
@@ -13,6 +14,18 @@ class HeatTransfer(QWidget):
         super().__init__()
         self.about_window = AboutWindow()
         self.graph_window = GraphWindow(self)
+
+        self.time_step = 0.05
+        self.current_time = 0.0
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
+        self.body1 = None
+        self.body2 = None
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.timer_method)
+
         self.setupUI()
 
     def setupUI(self):
@@ -40,6 +53,7 @@ class HeatTransfer(QWidget):
         self.left_temperature_slider.setRange(0, 2000)
         self.left_temperature_slider.setValue(2000)
         self.left_temperature_slider.setMinimumHeight(200)
+        self.left_temperature_slider.valueChanged.connect(self.left_temperature_changed)
 
         self.left_temperature_spin = QDoubleSpinBox()
         self.left_temperature_spin.setRange(0, 200)
@@ -74,6 +88,7 @@ class HeatTransfer(QWidget):
         self.right_temperature_slider.setRange(0, 2000)
         self.right_temperature_slider.setValue(200)
         self.right_temperature_slider.setMinimumHeight(200)
+        self.right_temperature_slider.valueChanged.connect(self.right_temperature_changed)
 
         self.right_temperature_spin = QDoubleSpinBox()
         self.right_temperature_spin.setRange(0, 200)
@@ -111,6 +126,7 @@ class HeatTransfer(QWidget):
         self.start_stop_button = QPushButton("Start")
         self.start_stop_button.setCheckable(True)
         self.start_stop_button.setObjectName("start_stop_button")
+        self.start_stop_button.toggled.connect(self.start_stop_button_method)
 
         self.graph_button = QPushButton("Graphs")
         self.graph_button.clicked.connect(self.open_graph_window)
@@ -176,6 +192,84 @@ class HeatTransfer(QWidget):
         main_layout.setContentsMargins(25, 20, 25, 20)
         self.setLayout(main_layout)
 
+    def temperature_to_color(self, temperature):
+        red = int(temperature / 200 * 255)
+        return f"background-color: rgb({red}, 0, 0);"
+
+    def left_temperature_changed(self, value):
+        if self.timer.isActive():
+            return
+        temperature = value / 10
+        self.left_temperature_spin.setValue(temperature)
+        self.left_body_display.setStyleSheet(self.temperature_to_color(temperature))
+
+    def right_temperature_changed(self, value):
+        if self.timer.isActive():
+            return
+        temperature = value / 10
+        self.right_temperature_spin.setValue(temperature)
+        self.right_body_display.setStyleSheet(self.temperature_to_color(temperature))
+
+    def start_stop_button_method(self, checked):
+        if checked:
+            try:
+                self.body1 = Body(self.left_mass_spin.value(),
+                                  self.left_heat_capacity_spin.value(),
+                                  self.left_temperature_spin.value())
+                self.body2 = Body(self.right_mass_spin.value(),
+                                  self.right_heat_capacity_spin.value(),
+                                  self.right_temperature_spin.value())
+            except ValueError as e:
+                print("Cannot start:", e)
+                self.start_stop_button.setChecked(False)
+                return
+
+            self.current_time = 0.0
+            self.time_history = [0.0]
+            self.body1_temp_history = [self.body1.temperature]
+            self.body2_temp_history = [self.body2.temperature]
+
+            self.set_inputs_enabled(False)
+            self.start_stop_button.setText("Stop")
+            self.timer.start(int(self.time_step * 1000))
+        else:
+            self.timer.stop()
+            self.start_stop_button.setText("Start")
+            self.set_inputs_enabled(True)
+
+    def set_inputs_enabled(self, enabled):
+        self.left_temperature_slider.setEnabled(enabled)
+        self.right_temperature_slider.setEnabled(enabled)
+        self.left_mass_spin.setEnabled(enabled)
+        self.right_mass_spin.setEnabled(enabled)
+        self.left_heat_capacity_spin.setEnabled(enabled)
+        self.right_heat_capacity_spin.setEnabled(enabled)
+        self.conductivity_spin.setEnabled(enabled)
+
+    def timer_method(self):
+        conductivity = self.conductivity_spin.value()
+
+        heat_current1 = conductivity * (self.body2.temperature - self.body1.temperature)
+        heat_current2 = conductivity * (self.body1.temperature - self.body2.temperature)
+
+        heat1 = heat_current1 * self.time_step
+        heat2 = heat_current2 * self.time_step
+
+        temperature1 = self.body1.add_heat(heat1)
+        temperature2 = self.body2.add_heat(heat2)
+
+        self.current_time = self.current_time + self.time_step
+        self.time_history.append(self.current_time)
+        self.body1_temp_history.append(temperature1)
+        self.body2_temp_history.append(temperature2)
+
+        self.left_temperature_slider.setValue(int(temperature1 * 10))
+        self.right_temperature_slider.setValue(int(temperature2 * 10))
+        self.left_temperature_spin.setValue(temperature1)
+        self.right_temperature_spin.setValue(temperature2)
+        self.left_body_display.setStyleSheet(self.temperature_to_color(temperature1))
+        self.right_body_display.setStyleSheet(self.temperature_to_color(temperature2))
+
     def open_about_window(self):
         self.about_window.show()
 
@@ -183,6 +277,7 @@ class HeatTransfer(QWidget):
         self.graph_window.show()
 
     def closeEvent(self, event):
+        self.timer.stop()
         self.about_window.close()
         self.graph_window.close()
 
