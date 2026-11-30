@@ -1,3 +1,4 @@
+import os
 from PySide6.QtWidgets import (
     QApplication, QWidget, QLabel, QPushButton, QComboBox, QHBoxLayout, QVBoxLayout
 )
@@ -27,16 +28,23 @@ class GraphWindow(QWidget):
         self.body_combo.addItems(["Body 1", "Body 2"])
 
         self.draw_button = QPushButton("Draw")
+        self.draw_button.clicked.connect(self.draw_graph)
         self.clear_button = QPushButton("Clear")
         self.clear_button.setObjectName("secondary_button")
+        self.clear_button.clicked.connect(self.clear_graph)
         self.export_button = QPushButton("Export to CSV")
         self.export_button.setObjectName("export_button")
+        self.export_button.clicked.connect(self.export_to_csv)
 
         self.figure = Figure()
         self.canvas = FigureCanvasQTAgg(self.figure)
         self.canvas.setMinimumSize(600, 380)
         self.ax = self.figure.add_subplot()
         self.style_graph()
+
+        self.status_label = QLabel("Run an experiment in the main window, then press Draw")
+        self.status_label.setObjectName("subtitle")
+        self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         controls_layout = QHBoxLayout()
         controls_layout.addWidget(self.body_label)
@@ -50,6 +58,7 @@ class GraphWindow(QWidget):
         main_layout.addWidget(self.title_label)
         main_layout.addLayout(controls_layout)
         main_layout.addWidget(self.canvas)
+        main_layout.addWidget(self.status_label)
         main_layout.setContentsMargins(25, 20, 25, 20)
         self.setLayout(main_layout)
 
@@ -69,6 +78,52 @@ class GraphWindow(QWidget):
         self.ax.set_ylim(0, 200)
         self.figure.subplots_adjust(left=0.11, right=0.97, top=0.9, bottom=0.13)
         self.canvas.draw()
+    def has_data(self):
+        if self.main_window is None or len(self.main_window.time_history) == 0:
+            self.status_label.setText("No data yet – press Start in the main window first")
+            return False
+        return True
+
+    def draw_graph(self):
+        if not self.has_data():
+            return
+
+        time_history = self.main_window.time_history
+        if self.body_combo.currentIndex() == 0:
+            temperatures = self.main_window.body1_temp_history
+            color = "#dc2626"
+        else:
+            temperatures = self.main_window.body2_temp_history
+            color = "#2563eb"
+
+        self.ax.plot(time_history, temperatures, color=color, linewidth=2,
+                     label=self.body_combo.currentText())
+        self.ax.legend(loc="best")
+        self.canvas.draw()
+        self.status_label.setText(f"Drew {self.body_combo.currentText()} ({len(time_history)} points)")
+
+    def clear_graph(self):
+        self.ax.clear()
+        self.style_graph()
+        self.status_label.setText("Graph cleared")
+
+    def export_to_csv(self):
+        if not self.has_data():
+            return
+
+        file_name = "experiment_data.csv"
+        time_history = self.main_window.time_history
+        body1 = self.main_window.body1_temp_history
+        body2 = self.main_window.body2_temp_history
+
+        with open(file_name, "w") as f:
+            f.write("Time [s],Body 1 temperature [C],Body 2 temperature [C]\n")
+            for i in range(len(time_history)):
+                f.write(f"{time_history[i]:.2f},{body1[i]:.4f},{body2[i]:.4f}\n")
+
+        self.status_label.setText(f"Saved {len(time_history)} rows to {file_name}")
+        os.startfile(file_name)
+
 
 if __name__ == "__main__":
     app = QApplication()
