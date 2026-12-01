@@ -36,7 +36,8 @@ class AboutWindow(QWidget):
             "Two bodies at different temperatures touch each other. "
             "Heat flows from the hot body to the cold one until their temperatures meet. "
             "Set the mass, heat capacity and starting temperature of each body, "
-            "choose the conductivity between them, and watch the simulation run."
+            "choose the conductivity between them, and watch the simulation run. "
+            "Bonus: materials, heaters, auto stop and simulation speed."
         )
         self.description_label.setWordWrap(True)
         self.description_label.setAlignment(Qt.AlignmentFlag.AlignCenter)

@@ -116,10 +116,14 @@ class GraphWindow(QWidget):
         body1 = self.main_window.body1_temp_history
         body2 = self.main_window.body2_temp_history
 
-        with open(file_name, "w") as f:
-            f.write("Time [s],Body 1 temperature [C],Body 2 temperature [C]\n")
-            for i in range(len(time_history)):
-                f.write(f"{time_history[i]:.2f},{body1[i]:.4f},{body2[i]:.4f}\n")
+        try:
+            with open(file_name, "w") as f:
+                f.write("Time [s],Body 1 temperature [C],Body 2 temperature [C]\n")
+                for i in range(len(time_history)):
+                    f.write(f"{time_history[i]:.2f},{body1[i]:.4f},{body2[i]:.4f}\n")
+        except PermissionError:
+            self.status_label.setText(f"Cannot save – close {file_name} in Excel and try again")
+            return
 
         self.status_label.setText(f"Saved {len(time_history)} rows to {file_name}")
         os.startfile(file_name)

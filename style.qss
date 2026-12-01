@@ -194,3 +194,25 @@ QPushButton#export_button {
 QPushButton#export_button:hover {
     background-color: #22c55e;
 }
+
+QCheckBox {
+    spacing: 8px;
+    color: #334155;
+}
+
+QCheckBox::indicator {
+    width: 16px;
+    height: 16px;
+    border: 2px solid #1e3a8a;
+    border-radius: 4px;
+    background-color: white;
+}
+
+QCheckBox::indicator:checked {
+    background-color: #2563eb;
+}
+
+QDoubleSpinBox:disabled, QComboBox:disabled {
+    color: #94a3b8;
+    background-color: #f1f5f9;
+}
