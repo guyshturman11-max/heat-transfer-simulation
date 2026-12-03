@@ -171,7 +171,7 @@ class HeatTransfer(QWidget):
         self.start_stop_button.setObjectName("start_stop_button")
         self.start_stop_button.toggled.connect(self.start_stop_button_method)
 
-        self.graph_button = QPushButton("Graphs")
+        self.graph_button = QPushButton("Open Graph Window")
         self.graph_button.clicked.connect(self.open_graph_window)
         self.about_button = QPushButton("About")
         self.about_button.clicked.connect(self.open_about_window)

@@ -11,7 +11,7 @@ Built as the "Heat Transfer – physics in the computer" assignment for the Prac
 
 - Drag the sliders to set the starting temperatures (0–200 °C). The color of each body updates while you drag: black at 0 °C, full red at 200 °C.
 - Start / Stop toggle button that runs the simulation with a `QTimer`.
-- Graph window: draw the temperature of Body 1 and/or Body 2 against time, clear the graph, and export the experiment to a CSV file that opens in Excel.
+- Graph window: draw the temperature of Body 1 and/or Body 2 against time, clear the graph, and export the experiment to a CSV file (you choose where to save it; it then opens automatically on any operating system).
 - About window with a link to this repository.
 
 ### Bonus features
@@ -44,7 +44,7 @@ T_eq = (m₁c₁T₁ + m₂c₂T₂) / (m₁c₁ + m₂c₂)
 
 ## How to run
 
-Requirements: [uv](https://docs.astral.sh/uv/) and Windows (the CSV export opens Excel with `os.startfile`).
+Requirements: [uv](https://docs.astral.sh/uv/). Works on Windows, macOS and Linux.
 
 ```bash
 git clone https://github.com/guyshturman11-max/heat-transfer-simulation.git
@@ -61,7 +61,7 @@ Run the app from the project folder, so it can find `style.qss` and the `images`
 |---|---|
 | `Main.py` | Main window (`HeatTransfer`) and the simulation |
 | `Body.py` | `Body` class: mass, heat capacity, temperature and `add_heat()` |
-| `GraphWindow.py` | Graph window: draw, clear and export to CSV |
+| `GraphWindow.py` | Graph window: plot, clear and export to CSV |
 | `AboutWindow.py` | About window |
 | `style.qss` | Shared style sheet for all windows |
 | `images/` | About picture, spin box arrows and screenshots |
